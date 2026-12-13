@@ -1,3 +1,4 @@
+import { addLetter } from "@/lib/letters";
 import { useRouter } from "next/navigation";
 import { React, useState } from "react";
 import {
@@ -24,7 +25,6 @@ const Submit = ({
   customRender 
 }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [testMode, setTestMode] = useState(false);
   const router = useRouter();
 
 
@@ -44,87 +44,38 @@ const Submit = ({
         toast.error("Hãy viết dài hơn một chút nhé (ít nhất 10 ký tự)");
         return;
     }
+
+    // Match DB check constraints (name 50, title 100, content 5000)
+    if (data.name.length > 50 || data.title.length > 100 || (data.message || "").length > 5000) {
+        toast.error("이름은 50자, 제목은 100자, 본문은 5000자 이하로 써 주세요");
+        return;
+    }
     
     submitForm();
   };
 
-  const submitForm = async (event) => {
+  const submitForm = async () => {
     setIsSubmitting(true);
     const toastId = toast.loading("Đang gửi thư...");
-    
-    //get date
-    const date = new Date();
-    const day = date.getDate();
-    // Copy logic from before
-    const m = date.getMonth() + 1;
-    const year = date.getFullYear();
-    const hour = date.getHours();
-    const minute = String(date.getMinutes()).padStart(2, "0");
-    const time = {
-      day: day,
-      month: m,
-      year: year,
-      hour: hour,
-      minute: minute,
-    };
 
-    //set data mới vào data và local storage
-    const newData = { ...data, date: time };
-    setData(newData);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem("data", JSON.stringify(newData));
+    // Save to Supabase so the letter is shared across browsers.
+    // supabase-js returns { data, error } instead of throwing.
+    const { error: dbError } = await addLetter({
+      author_name: data.name,
+      title: data.title,
+      content: data.message,
+    });
+    if (dbError) {
+      console.error("Failed to save letter:", dbError.message);
+      toast.error("편지 저장에 실패했어요. 잠시 후 다시 시도해 주세요.", { id: toastId });
+      setIsSubmitting(false);
+      return;
     }
 
-    // SKIP EMAIL IF TEST MODE
-    if (!testMode) {
-      const emailData = {
-        title: data.title || "No Title",
-        name: data.name,
-        role: data.role || "Guest",
-        myself: dc.myself,
-        email: dc.email,
-        date_day: time.day,
-        date_month: time.month,
-        date_year: time.year,
-        date_hour: time.hour,
-        date_minute: time.minute,
-        // about_me: data.about, // Deprecated in new design
-        // memories: data.memories, // Deprecated
-        message: data.message, // Main content
-        point: data.handsome,
-      };
-
-      try {
-        const response = await fetch('/api/email', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(emailData),
-        });
-        
-        const result = await response.json();
-        
-        if (!result.success) {
-          console.error("Failed to send email:", result.error);
-          toast.error("Gửi thư thất bại. Vui lòng thử lại!", { id: toastId });
-          setIsSubmitting(false);
-          return;
-        }
-      } catch (error) {
-        console.error("Network error:", error);
-        toast.error("Lỗi kết nối. Kiểm tra mạng nhé!", { id: toastId });
-        setIsSubmitting(false);
-        return;
-      }
-    } else {
-        console.log("Test Mode: Email sending skipped.");
-        // Simulated delay
-        await new Promise(r => setTimeout(r, 1000));
-    }
-    
     toast.success("Đã gửi thư thành công! Cảm ơn cậu", { id: toastId });
-    setAvailable(false);
+
+    // Clear the form so the next letter starts empty (no one-letter-per-browser limit)
+    setData({ title: "", name: "", role: "", message: "" });
     setIsSubmitting(false);
     //scroll to top, smooth
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -137,7 +88,7 @@ const Submit = ({
   
   // Custom Render Logic
   if (customRender) {
-      return customRender({ handleSubmit, isSubmitting, testMode, setTestMode });
+      return customRender({ handleSubmit, isSubmitting });
   }
 
   if (!available) return null;
@@ -195,6 +146,3 @@ const Submit = ({
 };
 
 export default Submit;
-
-
-

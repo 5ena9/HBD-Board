@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"; // Need to make sure I have Avatar component. If not, I'll use a simple div.
 import { Button } from "@/components/ui/button";
 import { Send, RefreshCcw } from "lucide-react";
-import dc from "@/lib/DataConfig";
 import Submit from "@/components/content/Submit";
 import {
   AlertDialog,
@@ -120,8 +119,6 @@ export default function WritePage() {
           </div>
 
           {/* Main Content Editor */}
-
-          {/* Main Content Editor */}
           <div className="
     pt-1
     [&>div]:border-0
@@ -161,20 +158,11 @@ export default function WritePage() {
               setData={setData}
               setAvailable={setAvailable}
               available={available}
-              customRender={({ handleSubmit, isSubmitting, testMode, setTestMode }) => (
+              customRender={({ handleSubmit, isSubmitting }) => (
                 <div className="flex w-full flex-col items-end gap-4">
                   {process.env.NODE_ENV === "development" && (
                     <div className="flex flex-col items-center gap-3 p-4 border border-dashed border-yellow-500/50 rounded-lg bg-yellow-500/5 w-full max-w-xs">
                       <span className="text-xs font-bold text-yellow-600 uppercase tracking-widest">Dev Tools</span>
-                      <label className="flex items-center gap-2 cursor-pointer w-full justify-center">
-                        <input
-                          type="checkbox"
-                          checked={testMode}
-                          onChange={(e) => setTestMode(e.target.checked)}
-                          className="w-4 h-4 accent-yellow-500"
-                        />
-                        <span className="text-sm font-mono text-muted-foreground">Test Mode (No Email)</span>
-                      </label>
 
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
@@ -222,9 +210,9 @@ export default function WritePage() {
           </div>
 
         </div>
-      </div >
+      </div>
     </div>
   );
 }
 
-import SubmitWrapper from "@/components/content/Submit"; 
+import SubmitWrapper from "@/components/content/Submit";
