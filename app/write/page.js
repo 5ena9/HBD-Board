@@ -10,7 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"; //
 import { Button } from "@/components/ui/button";
 import { Send, RefreshCcw } from "lucide-react";
 import dc from "@/lib/DataConfig";
-import Submit from "@/components/content/Submit"; 
+import Submit from "@/components/content/Submit";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,7 +21,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"; 
+} from "@/components/ui/alert-dialog";
 
 export default function WritePage() {
   const router = useRouter();
@@ -42,10 +42,10 @@ export default function WritePage() {
 
   const handleResetData = () => {
     const initialData = {
-        title: "",
-        name: "",
-        role: "",
-        message: "",
+      title: "",
+      name: "",
+      role: "",
+      message: "",
     };
     setData(initialData);
     localStorage.removeItem("data");
@@ -56,125 +56,173 @@ export default function WritePage() {
   const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
   return (
-    <div className="min-h-screen w-full bg-background text-foreground transition-colors duration-500 pb-20">
-      <div className="container mx-auto px-4 py-12 max-w-4xl space-y-12">
-        
+    <div className="min-h-screen w-full bg-[#F5F1FC] dark:bg-background text-foreground transition-colors duration-500 pb-20">
+      <div className="mx-auto max-w-4xl px-4 py-10">
+
         {/* Date Header */}
-        <div className="text-center">
-            <p className="text-muted-foreground uppercase tracking-widest text-xs font-medium">{dc.writePage.dateLabel}: {today}</p>
-        </div>
+        <div className="flex justify-between items-center mb-5">
 
-        {/* Title Input */}
-        <div className="text-center">
+          <button
+            onClick={() => router.push("/")}
+            className="text-sm font-medium text-muted-foreground hover:text-foreground"
+          >
+            ← 홈으로
+          </button>
+
+          <p className="rounded-full bg-[#FFF0B8] px-4 py-2 text-xs font-medium text-[#806524]">
+            작성일 : {today}
+          </p>
+
+        </div>
+        <div className="bg-white dark:bg-card border border-[#E2D8EF] dark:border-border rounded-3xl shadow-sm p-5 md:p-8 space-y-6">
+
+          {/* Title Input */}
+          <div className="border-b border-[#E2D8EF] dark:border-border pb-5">
             <input
+              type="text"
+              placeholder="따뜻한 편지 제목을 적어주세요"
+              className="w-full bg-transparent text-xl md:text-3xl font-serif font-bold text-left text-[#514343] dark:text-foreground placeholder:text-[#8B8080] focus:outline-none"
+              value={data.title}
+              onChange={(e) => setData({ ...data, title: e.target.value })}
+            />
+          </div>
+
+          {/* Author Section */}
+          <div className="flex items-center gap-5 bg-[#F1ECF8] dark:bg-muted rounded-2xl p-5">
+
+            <div className="w-16 h-16 shrink-0 rounded-full bg-muted overflow-hidden ring-2 ring-border relative group">
+
+              {/* Placeholder Avatar */}
+              <img
+                src="https://github.com/shadcn.png"
+                alt="Avatar"
+                className="w-full h-full object-cover opacity-80"
+              />
+
+            </div>
+
+            <div className="flex-1 min-w-0 space-y-2">
+
+              <label htmlFor="sender-name" className="text-sm font-semibold">
+                보내는 사람
+              </label>
+
+              <input
+                id="sender-name"
                 type="text"
-                placeholder={dc.writePage.titlePlaceholder}
-                className="w-full bg-transparent text-5xl md:text-7xl font-serif font-bold text-center placeholder:text-muted-foreground/50 focus:outline-none focus:placeholder:text-muted-foreground/30"
-                value={data.title}
-                onChange={(e) => setData({ ...data, title: e.target.value })}
-            />
-        </div>
+                placeholder="이름 또는 별명"
+                className="block w-full bg-white dark:bg-background border border-[#DCD0EC] dark:border-border rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-purple-200"
+                value={data.name}
+                onChange={(e) => setData({ ...data, name: e.target.value })}
+              />
 
-        {/* Author Section */}
-        <div className="flex flex-col items-center justify-center gap-4">
-            <div className="w-16 h-16 rounded-full bg-muted overflow-hidden ring-2 ring-border relative group">
-                 {/* Placeholder Avatar */}
-                 <img src="https://github.com/shadcn.png" alt="Avatar" className="w-full h-full object-cover opacity-80" />
             </div>
-            
-            <div className="text-center space-y-1">
-                <input
-                    type="text"
-                    placeholder={dc.writePage.namePlaceholder}
-                    className="block w-full bg-transparent text-center font-medium text-foreground placeholder:text-muted-foreground focus:outline-none"
-                    value={data.name}
-                    onChange={(e) => setData({ ...data, name: e.target.value })}
-                />
-                <input
-                    type="text"
-                    placeholder={dc.writePage.rolePlaceholder}
-                    className="block w-full bg-transparent text-center text-sm text-muted-foreground placeholder:text-muted-foreground/70 focus:outline-none"
-                    value={data.role}
-                    onChange={(e) => setData({ ...data, role: e.target.value })}
-                />
-            </div>
-        </div>
+          </div>
 
-        {/* Main Content Editor */}
-        <div className="pt-8">
-            <RichEditor 
-                content={data.message} 
-                onChange={handleContentChange}
-                placeholder={dc.writePage.editorPlaceholder}
+          {/* Main Content Editor */}
+
+          {/* Main Content Editor */}
+          <div className="
+    pt-1
+    [&>div]:border-0
+    [&>div]:bg-transparent
+    [&>div]:rounded-none
+    [&>div]:focus-within:ring-0
+
+    [&>div>div:first-child]:bg-[#F1ECF8]
+    [&>div>div:first-child]:rounded-xl
+    [&>div>div:first-child]:border
+    [&>div>div:first-child]:border-[#E2D8EF]
+    [&>div>div:first-child]:mb-4
+
+    [&>div>div:last-child]:border
+    [&>div>div:last-child]:border-[#E2D8EF]
+    [&>div>div:last-child]:rounded-xl
+    [&>div>div:last-child]:p-4
+
+    [&_.ProseMirror]:min-h-[220px]
+
+    dark:[&>div>div:first-child]:bg-muted
+    dark:[&>div>div:first-child]:border-border
+    dark:[&>div>div:last-child]:border-border
+">
+            <RichEditor
+              content={data.message}
+              onChange={handleContentChange}
+              placeholder="생일을 축하하는 따뜻한 마음을 전해보세요."
             />
-        </div>
+          </div>
 
-        {/* Custom Submit Area */}
-        <div className="flex justify-center pt-8">
-             <SubmitWrapper 
-                data={data} 
-                setData={setData} 
-                setAvailable={setAvailable} 
-                available={available} 
-                customRender={({ handleSubmit, isSubmitting, testMode, setTestMode }) => (
-                    <div className="flex flex-col items-center gap-6">
-                        {process.env.NODE_ENV === "development" && (
-                            <div className="flex flex-col items-center gap-3 p-4 border border-dashed border-yellow-500/50 rounded-lg bg-yellow-500/5 w-full max-w-xs">
-                                <span className="text-xs font-bold text-yellow-600 uppercase tracking-widest">Dev Tools</span>
-                                <label className="flex items-center gap-2 cursor-pointer w-full justify-center">
-                                    <input 
-                                        type="checkbox" 
-                                        checked={testMode} 
-                                        onChange={(e) => setTestMode(e.target.checked)}
-                                        className="w-4 h-4 accent-yellow-500"
-                                    />
-                                    <span className="text-sm font-mono text-muted-foreground">Test Mode (No Email)</span>
-                                </label>
-                                
-                                <AlertDialog>
-                                  <AlertDialogTrigger asChild>
-                                    <Button 
-                                        variant="outline" 
-                                        size="sm" 
-                                        className="w-full text-red-500 hover:text-red-600 hover:bg-red-50"
-                                    >
-                                        <RefreshCcw className="w-3 h-3 mr-2" />
-                                        Reset Local Data
-                                    </Button>
-                                  </AlertDialogTrigger>
-                                  <AlertDialogContent>
-                                    <AlertDialogHeader>
-                                      <AlertDialogTitle>Xóa dữ liệu?</AlertDialogTitle>
-                                      <AlertDialogDescription>
-                                        Hành động này sẽ xóa toàn bộ nội dung cậu đang viết. Không thể hoàn tác được đâu nha.
-                                      </AlertDialogDescription>
-                                    </AlertDialogHeader>
-                                    <AlertDialogFooter>
-                                      <AlertDialogCancel>Hủy</AlertDialogCancel>
-                                      <AlertDialogAction onClick={handleResetData} className="bg-red-500 text-white hover:bg-red-600">
-                                        Xóa luôn
-                                      </AlertDialogAction>
-                                    </AlertDialogFooter>
-                                  </AlertDialogContent>
-                                </AlertDialog>
-                            </div>
-                        )}
-                        
-                        <Button 
-                            onClick={handleSubmit} 
-                            disabled={isSubmitting} 
-                            size="lg"
-                            className="rounded-full px-12 py-6 text-lg font-medium shadow-lg hover:shadow-xl transition-all active:scale-95"
-                        >
-                            {isSubmitting ? "Sending..." : "Send to me"}
-                            <Send className="ml-2 w-5 h-5" />
-                        </Button>
+
+          {/* Custom Submit Area */}
+          <div className="flex justify-end border-t border-[#E2D8EF] dark:border-border pt-5">
+            <SubmitWrapper
+              data={data}
+              setData={setData}
+              setAvailable={setAvailable}
+              available={available}
+              customRender={({ handleSubmit, isSubmitting, testMode, setTestMode }) => (
+                <div className="flex w-full flex-col items-end gap-4">
+                  {process.env.NODE_ENV === "development" && (
+                    <div className="flex flex-col items-center gap-3 p-4 border border-dashed border-yellow-500/50 rounded-lg bg-yellow-500/5 w-full max-w-xs">
+                      <span className="text-xs font-bold text-yellow-600 uppercase tracking-widest">Dev Tools</span>
+                      <label className="flex items-center gap-2 cursor-pointer w-full justify-center">
+                        <input
+                          type="checkbox"
+                          checked={testMode}
+                          onChange={(e) => setTestMode(e.target.checked)}
+                          className="w-4 h-4 accent-yellow-500"
+                        />
+                        <span className="text-sm font-mono text-muted-foreground">Test Mode (No Email)</span>
+                      </label>
+
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="w-full text-red-500 hover:text-red-600 hover:bg-red-50"
+                          >
+                            <RefreshCcw className="w-3 h-3 mr-2" />
+                            Reset Local Data
+                          </Button>
+
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Xóa dữ liệu?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              Hành động này sẽ xóa toàn bộ nội dung cậu đang viết. Không thể hoàn tác được đâu nha.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Hủy</AlertDialogCancel>
+                            <AlertDialogAction onClick={handleResetData} className="bg-red-500 text-white hover:bg-red-600">
+                              Xóa luôn
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     </div>
-                )}
-             />
-        </div>
+                  )}
 
-      </div>
+                  <Button
+                    onClick={handleSubmit}
+                    disabled={isSubmitting}
+                    size="lg"
+                    className="rounded-xl px-8 py-6 text-base font-semibold bg-[#F8A9CE] text-[#71334E] hover:bg-[#F393C0] shadow-sm transition-all active:scale-95"
+                  >
+                    <Send className="mr-2 w-5 h-5" />
+                    {isSubmitting ? "보내는 중..." : "편지 보내기"}
+                  </Button>
+                </div>
+              )}
+            />
+          </div>
+
+        </div>
+      </div >
     </div>
   );
 }
