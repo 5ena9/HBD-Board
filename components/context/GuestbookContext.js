@@ -1,10 +1,12 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState } from "react";
 
 const GuestbookContext = createContext(undefined);
 
 export const GuestbookProvider = ({ children }) => {
+  // Always true now: letters are stored in Supabase, so there is no
+  // one-letter-per-browser limit anymore.
   const [available, setAvailable] = useState(true);
   
   // State for data
@@ -18,23 +20,6 @@ export const GuestbookProvider = ({ children }) => {
     memories: "",
     message: "",
   });
-
-  // Load from local storage on mount
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const localData = localStorage.getItem("data");
-      if (localData) {
-        setData(JSON.parse(localData));
-        setAvailable(false);
-      }
-    }
-  }, []);
-
-  // Sync to local storage when data changes (optional, but good for recovery)
-  // We can also just do this on submit like before. 
-  // For now, let's keep the submit logic as the primary persistence point 
-  // but persist drafts could be nice. Let's stick to the original logic:
-  // "Submit" saves to localStorage.
 
   return (
     <GuestbookContext.Provider value={{
