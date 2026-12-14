@@ -93,11 +93,10 @@ export default function WritePage() {
 
               {/* Placeholder Avatar */}
               <img
-                src="https://github.com/shadcn.png"
+                src={`https://api.dicebear.com/11.x/avataaars/svg?seed=${encodeURIComponent(data.name || "default")}`}
                 alt="Avatar"
-                className="w-full h-full object-cover opacity-80"
+                className="w-full h-full object-cover"
               />
-
             </div>
 
             <div className="flex-1 min-w-0 space-y-2">
